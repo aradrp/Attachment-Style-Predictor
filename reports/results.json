@@ -1,105 +1,105 @@
 {
  "demographics_only": {
-  "accuracy": 0.3108166343460461,
-  "macro_f1": 0.28913022398129
+  "accuracy": 0.31329454858866623,
+  "macro_f1": 0.2920455319720193
  },
  "by_k": {
   "4": {
    "Ridge + thresholds": {
-    "accuracy": 0.7041585865115277,
-    "macro_f1": 0.7045418946420607
+    "accuracy": 0.7013574660633484,
+    "macro_f1": 0.7015288531955459
    },
    "Logistic regression": {
-    "accuracy": 0.7055591467356174,
-    "macro_f1": 0.7058365478266255
+    "accuracy": 0.7030812324929971,
+    "macro_f1": 0.7031529296637009
    },
    "Gradient boosting": {
-    "accuracy": 0.7022193492781728,
-    "macro_f1": 0.7024634926803003
+    "accuracy": 0.7018961430726136,
+    "macro_f1": 0.7018437328630862
    }
   },
   "6": {
    "Ridge + thresholds": {
-    "accuracy": 0.742296918767507,
-    "macro_f1": 0.7421305418003549
+    "accuracy": 0.7394957983193278,
+    "macro_f1": 0.7390065640164764
    },
    "Logistic regression": {
-    "accuracy": 0.7429433311786253,
-    "macro_f1": 0.7424725208954248
+    "accuracy": 0.7442361560008619,
+    "macro_f1": 0.743799858996682
    },
    "Gradient boosting": {
-    "accuracy": 0.7427278603749192,
-    "macro_f1": 0.7424093048437931
+    "accuracy": 0.7402499461322991,
+    "macro_f1": 0.7398478420386007
    }
   },
   "8": {
    "Ridge + thresholds": {
-    "accuracy": 0.7884076707606119,
-    "macro_f1": 0.7882848697115195
+    "accuracy": 0.7823744882568412,
+    "macro_f1": 0.7821891316158374
    },
    "Logistic regression": {
-    "accuracy": 0.7893772893772893,
-    "macro_f1": 0.7891105326872965
+    "accuracy": 0.7852833441068735,
+    "macro_f1": 0.7849809325598114
    },
    "Gradient boosting": {
-    "accuracy": 0.7847446670976083,
-    "macro_f1": 0.7844549140032688
+    "accuracy": 0.782051282051282,
+    "macro_f1": 0.7816660220565544
    }
   },
   "10": {
    "Ridge + thresholds": {
-    "accuracy": 0.8136177547942254,
-    "macro_f1": 0.813636085925097
+    "accuracy": 0.8142641672053437,
+    "macro_f1": 0.814147957325994
    },
    "Logistic regression": {
-    "accuracy": 0.8152337858220211,
-    "macro_f1": 0.8150674430862928
+    "accuracy": 0.8146951088127559,
+    "macro_f1": 0.8145397543881688
    },
    "Gradient boosting": {
-    "accuracy": 0.8110321051497522,
-    "macro_f1": 0.8108748081924007
+    "accuracy": 0.8100624865330748,
+    "macro_f1": 0.8098467976286704
    }
   },
   "12": {
    "Ridge + thresholds": {
-    "accuracy": 0.8362421891833657,
-    "macro_f1": 0.8362272341655418
+    "accuracy": 0.8359189829778065,
+    "macro_f1": 0.8357921747171347
    },
    "Logistic regression": {
-    "accuracy": 0.8351648351648352,
-    "macro_f1": 0.8349766705460077
+    "accuracy": 0.8386123680241327,
+    "macro_f1": 0.8384446737379876
    },
    "Gradient boosting": {
-    "accuracy": 0.832471450118509,
-    "macro_f1": 0.8323393811919177
+    "accuracy": 0.8331178625296273,
+    "macro_f1": 0.8328757029071624
    }
   },
   "18": {
    "Ridge + thresholds": {
-    "accuracy": 0.8794440853264383,
-    "macro_f1": 0.879437055055204
+    "accuracy": 0.8813833225597931,
+    "macro_f1": 0.8813145237077029
    },
    "Logistic regression": {
-    "accuracy": 0.8817065287653523,
-    "macro_f1": 0.8815600882057772
+    "accuracy": 0.881060116354234,
+    "macro_f1": 0.8809464806102376
    },
    "Gradient boosting": {
-    "accuracy": 0.8748114630467572,
-    "macro_f1": 0.8746463440698014
+    "accuracy": 0.8753501400560224,
+    "macro_f1": 0.8751542296916752
    }
   },
   "36": {
    "Ridge + thresholds": {
-    "accuracy": 0.9689722042663219,
-    "macro_f1": 0.9689746273628954
+    "accuracy": 0.9725274725274725,
+    "macro_f1": 0.9725359900667276
    },
    "Logistic regression": {
     "accuracy": 1.0,
     "macro_f1": 1.0
    },
    "Gradient boosting": {
-    "accuracy": 0.9577677224736049,
-    "macro_f1": 0.9577326533639444
+    "accuracy": 0.9593837535014006,
+    "macro_f1": 0.9592871797222793
    }
   }
  },

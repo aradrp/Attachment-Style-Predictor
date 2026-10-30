@@ -1,25 +1,25 @@
 Respondents: 51491 -> 46409 after removing missing/invalid rows
-Cut-offs (median): {'anxiety': 3.111111111111111, 'avoidance': 2.4444444444444446}
-Class balance: {'secure': np.float64(0.2570406602167683), 'anxious': np.float64(0.24820616690728092), 'avoidant': np.float64(0.2512443707039583), 'fearful-avoidant': np.float64(0.2435088021719925)}
-Demographics only (age, gender, country): {'accuracy': 0.3108166343460461, 'macro_f1': 0.28913022398129}
-K= 4 {'Ridge + thresholds': 0.705, 'Logistic regression': 0.706, 'Gradient boosting': 0.702}
-K= 6 {'Ridge + thresholds': 0.742, 'Logistic regression': 0.742, 'Gradient boosting': 0.742}
-K= 8 {'Ridge + thresholds': 0.788, 'Logistic regression': 0.789, 'Gradient boosting': 0.784}
-K=10 {'Ridge + thresholds': 0.814, 'Logistic regression': 0.815, 'Gradient boosting': 0.811}
-K=12 {'Ridge + thresholds': 0.836, 'Logistic regression': 0.835, 'Gradient boosting': 0.832}
-K=18 {'Ridge + thresholds': 0.879, 'Logistic regression': 0.882, 'Gradient boosting': 0.875}
-K=36 {'Ridge + thresholds': 0.969, 'Logistic regression': 1.0, 'Gradient boosting': 0.958}
+Cut-offs (train median): {'anxiety': 3.111111111111111, 'avoidance': 2.4444444444444446}
+Class balance: {'secure': 0.257, 'anxious': 0.248, 'avoidant': 0.251, 'fearful-avoidant': 0.244}
+Demographics only (age, gender, country): {'accuracy': 0.31329454858866623, 'macro_f1': 0.2920455319720193}
+K= 4 {'Ridge + thresholds': 0.702, 'Logistic regression': 0.703, 'Gradient boosting': 0.702}
+K= 6 {'Ridge + thresholds': 0.739, 'Logistic regression': 0.744, 'Gradient boosting': 0.74}
+K= 8 {'Ridge + thresholds': 0.782, 'Logistic regression': 0.785, 'Gradient boosting': 0.782}
+K=10 {'Ridge + thresholds': 0.814, 'Logistic regression': 0.815, 'Gradient boosting': 0.81}
+K=12 {'Ridge + thresholds': 0.836, 'Logistic regression': 0.838, 'Gradient boosting': 0.833}
+K=18 {'Ridge + thresholds': 0.881, 'Logistic regression': 0.881, 'Gradient boosting': 0.875}
+K=36 {'Ridge + thresholds': 0.973, 'Logistic regression': 1.0, 'Gradient boosting': 0.959}
 
 Chosen K=12, items: ['Q8', 'Q18', 'Q16', 'Q30', 'Q14', 'Q10', 'Q9', 'Q23', 'Q27', 'Q5', 'Q29', 'Q19']
                   precision    recall  f1-score   support
 
-          secure      0.869     0.823     0.845      2386
-         anxious      0.826     0.831     0.829      2304
-        avoidant      0.848     0.844     0.846      2332
-fearful-avoidant      0.804     0.848     0.825      2260
+          secure      0.853     0.820     0.836      2359
+         anxious      0.823     0.823     0.823      2266
+        avoidant      0.855     0.840     0.847      2381
+fearful-avoidant      0.814     0.861     0.837      2276
 
         accuracy                          0.836      9282
-       macro avg      0.837     0.836     0.836      9282
-    weighted avg      0.837     0.836     0.836      9282
+       macro avg      0.836     0.836     0.836      9282
+    weighted avg      0.836     0.836     0.836      9282
 
-Saved models/ecr_lite.joblib and reports/
+Saved models/ecr_lite.json and reports/

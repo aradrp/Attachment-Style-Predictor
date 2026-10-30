@@ -1,11 +1,14 @@
 """Train ECR-Lite: predict attachment style from a short list of ECR items.
 
 Run:  python train.py --k 12
+
+Outputs: models/ecr_lite.json (fixed-length model + adaptive-test parameters),
+         reports/results.json, reports/f1_vs_items.png, reports/confusion_matrix.png
+For the extra evaluation (CV, calibration, adaptive test, ...) run `python analysis.py`.
 """
 import argparse, json, urllib.request
 from pathlib import Path
 
-import joblib
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -17,11 +20,14 @@ from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score,
                              classification_report, f1_score)
 from sklearn.model_selection import train_test_split
 
-from model import ANXIETY, AVOID, CLASSES, ITEMS, ThresholdModel, recode, to_label
+import cat
+from model import (ANXIETY, AVOID, CLASSES, ITEMS, ThresholdModel, recode,
+                   subscale_scores, to_label)
 
 URL = ("https://raw.githubusercontent.com/haghish/openpsychometrics/"
        "master/ECR-data-1March2018/data.csv")
 DATA = Path("data/ecr.csv")
+MODEL_PATH = Path("models/ecr_lite.json")
 SEED = 42
 
 
@@ -88,17 +94,22 @@ def demographics_baseline(df, tr, te, y):
     return {"accuracy": accuracy_score(y[te], p), "macro_f1": f1_score(y[te], p, average="macro")}
 
 
+def split(df):
+    """Train/test split + cut-offs. Cut-offs (medians) come from the TRAIN part only,
+    so the test labels do not leak any information from the test respondents."""
+    X = recode(df[ITEMS])
+    anx, avo = subscale_scores(X)
+    tr, te = train_test_split(np.arange(len(df)), test_size=0.2, random_state=SEED)
+    med_a, med_v = float(np.median(anx[tr])), float(np.median(avo[tr]))
+    y = to_label(anx, avo, med_a, med_v)
+    return X, anx, avo, y, tr, te, med_a, med_v
+
+
 def main(k):
     df = load()
-    X = recode(df[ITEMS])
-    anx, avo = X[ANXIETY].mean(axis=1).values, X[AVOID].mean(axis=1).values
-    med_a, med_v = float(np.median(anx)), float(np.median(avo))
-    y = to_label(anx, avo, med_a, med_v)
-    print("Cut-offs (median):", dict(anxiety=med_a, avoidance=med_v))
-    print("Class balance:", dict(zip(CLASSES, np.bincount(y) / len(y))))
-
-    idx = np.arange(len(df))
-    tr, te = train_test_split(idx, test_size=0.2, stratify=y, random_state=SEED)
+    X, anx, avo, y, tr, te, med_a, med_v = split(df)
+    print("Cut-offs (train median):", dict(anxiety=med_a, avoidance=med_v))
+    print("Class balance:", {c: round(float(f), 3) for c, f in zip(CLASSES, np.bincount(y) / len(y))})
 
     results = {"demographics_only": demographics_baseline(df, tr, te, y), "by_k": {}}
     print("Demographics only (age, gender, country):", results["demographics_only"])
@@ -134,15 +145,21 @@ def main(k):
     plt.title(f"Hold-out confusion matrix (K={k})"); plt.tight_layout()
     plt.savefig("reports/confusion_matrix.png", dpi=150); plt.close()
 
-    # ----- refit on all data for deployment -----
+    # ----- refit on all data for deployment (cut-offs = medians of all data) -----
+    dmed_a, dmed_v = float(np.median(anx)), float(np.median(avo))
     items_all = select_items(X, anx, avo, k)
-    deploy = ThresholdModel(med_a, med_v).fit(X[items_all], anx, avo)
-    Path("models").mkdir(exist_ok=True)
-    joblib.dump({"model": deploy, "items": items_all, "k": k,
-                 "med_a": med_a, "med_v": med_v}, "models/ecr_lite.joblib")
+    deploy = ThresholdModel(dmed_a, dmed_v).fit(X[items_all], anx, avo)
+    cat_params = cat.fit_params(X.values, dmed_a, dmed_v)
+    MODEL_PATH.parent.mkdir(exist_ok=True)
+    MODEL_PATH.write_text(json.dumps({
+        "k": k, "items": items_all, "model": deploy.to_dict(),
+        "cat": {"mu": cat_params["mu"].tolist(), "cov": cat_params["cov"].tolist(),
+                "med_a": dmed_a, "med_v": dmed_v},
+        "n_respondents": int(len(df)),
+    }))
     results["deployed_items"] = items_all
     Path("reports/results.json").write_text(json.dumps(results, indent=1))
-    print("Saved models/ecr_lite.joblib and reports/")
+    print(f"Saved {MODEL_PATH} and reports/")
 
 
 if __name__ == "__main__":
