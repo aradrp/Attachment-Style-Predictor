@@ -14,6 +14,19 @@ It answers one question: **how few of the 36 ECR items are enough to reproduce t
 
 ![adaptive vs fixed](reports/cat_vs_fixed.png)
 
+## ECR-Lite update
+
+The app now offers **Gaussian adaptive**, **ordinal IRT adaptive (experimental)**, and **fixed** tests.
+Choose **فارسی** for a right-to-left pilot with all 36 translated items and optional CSV export. The
+Persian short forms are research previews using the English calibration. The full-form Persian pilot
+reports the two raw-scale scores without a style label.
+
+On the same 9,282 OpenPsychometrics test records, the published ECR-S items achieved **80.5%** agreement
+with the full form using subscale means. The project’s fixed test achieved **83.6%**. At a 95% stopping
+threshold, Gaussian CAT achieved **94.1%** with **11.4** items, while IRT CAT achieved **91.6%** with
+**11.9**. Gaussian CAT remains the default. See the [validation guide](VALIDATION.md) for the full
+benchmark, the independent Pittsburgh ECR-R comparison, and the Persian study workflow.
+
 ## How the labels work
 ECR measures two continuous dimensions: **anxiety** (even items) and **avoidance** (odd items),
 after reverse-coding the positively worded items. A style is a quadrant:
@@ -82,37 +95,64 @@ questionnaires; order/context effects of a truly adaptive administration are not
   the five largest countries (`reports/analysis.json`). This checks accuracy only, not measurement invariance.
 
 ## Run it
-```bash
-pip install -r requirements.txt
-python train.py --k 12        # downloads data if missing, trains, evaluates, writes models/ecr_lite.json
-python analysis.py            # CV, baselines, calibration, adaptive-test evaluation (~5 min)
-streamlit run app.py          # interactive demo (adaptive and fixed mode)
-pytest -q                     # tests
+
+From the repository folder on Windows (PowerShell, Python 3.12):
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pytest
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
-Change `--k` to trade accuracy for brevity in the fixed test. The model artifact is plain JSON (no pickle).
+
+Open the localhost URL printed by Streamlit. Both model files ship with the project. On macOS or Linux,
+create the environment with `python3 -m venv .venv` and use `.venv/bin/python` in place of the Windows path.
+
+After activating the environment, use these commands to run the checks or reproduce the analysis.
+
+```bash
+python -m pytest -q
+python evaluate.py holdout
+python evaluate.py export-irt
+python train.py --k 12
+python analysis.py
+```
+
+`train.py` rebuilds the Gaussian and fixed models. `evaluate.py export-irt` rebuilds the IRT item bank.
+Change `--k` to trade accuracy for brevity in the fixed test. Both model files use plain JSON.
+
+Try the Gaussian and IRT engines in Adaptive mode, switch to Fixed, then switch to Persian. The
+Persian pilot should show 36 right-to-left questions. Answering every item with the neutral option
+should produce 3.00 for both scores and a one-row CSV with headers `Q1` through `Q36`.
 
 ## Structure
 ```
 model.py      scoring rules, labels, fixed-length ThresholdModel (JSON-serialisable)
 cat.py        adaptive test (Gaussian posterior, item selection, stopping rule, simulator)
+irt.py        logistic graded-response calibration and ordinal adaptive engine
 train.py      cleaning, item selection, model comparison, plots, export
 analysis.py   CV, random baseline, calibration, error analysis, subgroups, adaptive evaluation
-app.py        Streamlit demo
+evaluate.py   ECR-S benchmark, IRT export, compatible independent ECR evaluation
+evaluate_pitt.py  independent, cross-form Pittsburgh ECR-R evaluation
+study_fa.py   reliability, factor analysis, and cohort-based Persian calibration
+app.py        bilingual Streamlit demo and Persian pilot
 tests/        pytest suite (scoring, model, adaptive test, app smoke test); CI in .github/workflows
-data/         ecr.csv, questions.json
-models/       ecr_lite.json (fixed model + adaptive-test parameters)
-reports/      metrics (results.json, analysis.json) and figures
+data/         development data and English/Persian question banks
+models/       fixed/Gaussian model and ordinal IRT calibration
+reports/      aggregate benchmark results and figures
 ```
 
 ## Limitations
 - Self-selected online volunteers (mostly US/UK, mostly women); not representative of the population.
 - Labels are median splits of continuous scores: people near a cut-off are inherently ambiguous (see error analysis).
 - The model reproduces the *questionnaire's* verdict, not a clinical assessment. **Not a diagnostic tool.**
-- Items are treated as continuous (Gaussian) rather than ordinal; an IRT model could be more precise.
+- The Gaussian engine treats items as continuous. The experimental IRT engine models ordered categories
+  and has lower agreement at the tested thresholds on the current hold-out sample.
 - Attachment styles are not fixed and can change over time and across relationships.
 
-## Next steps
-- Persian translation of the items **with psychometric validation** (back-translation, reliability, factor structure on a Persian sample);
-  the English-trained cut-offs and item choices must not be assumed to transfer.
-- Compare against the published 12-item ECR-S (requires verifying the item mapping to this dataset's numbering).
-- Validation on an independent sample, and an ordinal/IRT version of the adaptive test.
+## Validation status
+
+The ECR-S comparison and the independent cross-form Pittsburgh comparison have run. Exact external
+agreement requires an independent dataset with the same original 36 ECR items. Evaluating order effects
+requires prospective adaptive administration. Persian validation requires independent translation
+review and item-level responses in Persian. The [validation guide](VALIDATION.md) has the data formats,
+commands, and interpretation for each study.

@@ -10,12 +10,12 @@ REVERSED = {f"Q{i}" for i in (3, 15, 19, 22, 25, 27, 29, 31, 33, 35)}
 CLASSES = ["secure", "anxious", "avoidant", "fearful-avoidant"]
 
 
-def recode(X):
-    """Likert 1-5 -> 'higher = more insecure' (reverse-keyed items flipped)."""
+def recode(X, categories=5):
+    """Orient raw ECR responses so a higher score means greater insecurity."""
     X = X.copy()
     for c in X.columns:
         if c in REVERSED:
-            X[c] = 6 - X[c]
+            X[c] = categories + 1 - X[c]
     return X
 
 

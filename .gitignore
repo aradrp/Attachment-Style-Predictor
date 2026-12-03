@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .streamlit/
 .pytest_cache/
+*.local.csv
+*.local.json
+data/local/
