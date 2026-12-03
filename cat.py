@@ -3,7 +3,7 @@
 Idea
 ----
 Anxiety and avoidance scores are *linear* functions of the 36 (recoded) items:
-score = mean of that subscale's 9 items.  If the item vector is modelled as
+score = mean of that subscale's 18 items. If the item vector is modelled as
 multivariate Gaussian (mean mu, covariance S estimated from the training data),
 then after observing some items the score has an exact Gaussian posterior
 (mean, variance) that is updated with cheap rank-1 formulas.
@@ -54,12 +54,14 @@ class AdaptiveTest:
     """
 
     def __init__(self, params: dict, confidence: float = 0.9, max_items: int = 36,
-                 min_items: int = 4, reversed_items=None):
+                 min_items: int = 4, reversed_items=None, available_items=None):
         self.reversed = set(REVERSED if reversed_items is None else reversed_items)
         self.mu = np.asarray(params["mu"], float).copy()
         self.S = np.asarray(params["cov"], float).copy()
         self.cut = {"a": params["med_a"], "v": params["med_v"]}
-        self.confidence, self.max_items, self.min_items = confidence, max_items, min_items
+        self.available = set(ITEMS if available_items is None else available_items)
+        self.confidence, self.min_items = confidence, min_items
+        self.max_items = min(max_items, len(self.available))
         self.asked: list[str] = []
         self.answers: dict[str, int] = {}
         self._w = {"a": np.zeros(36), "v": np.zeros(36)}
@@ -82,7 +84,7 @@ class AdaptiveTest:
         return float(norm.cdf(abs(m - self.cut[d]) / sd))
 
     def certainty(self) -> float:
-        """Probability that BOTH scores are on the side of their cut-off we currently believe."""
+        """The smaller of the two marginal probabilities of being on the predicted side."""
         return min(self._p_correct_side("a"), self._p_correct_side("v"))
 
     @property
@@ -101,10 +103,10 @@ class AdaptiveTest:
         pa, pv = self._p_correct_side("a"), self._p_correct_side("v")
         d = "a" if pa <= pv else "v"
         # if that dimension is exhausted, fall back to the other one
-        cand = [i for i in self._idx[d] if ITEMS[i] not in self.asked]
+        cand = [i for i in self._idx[d] if ITEMS[i] in self.available and ITEMS[i] not in self.asked]
         if not cand:
             d = "v" if d == "a" else "a"
-            cand = [i for i in self._idx[d] if ITEMS[i] not in self.asked]
+            cand = [i for i in self._idx[d] if ITEMS[i] in self.available and ITEMS[i] not in self.asked]
             if not cand:
                 return None
         w = self._w[d]

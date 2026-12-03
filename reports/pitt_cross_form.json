@@ -1,0 +1,189 @@
+{
+  "source": "https://d-scholarship.pitt.edu/id/eprint/35398",
+  "assessment": "Convergent sensitivity check using ECR-R, not ECR accuracy",
+  "intake_only": true,
+  "stopping_certainty": 0.9,
+  "shared_items": [
+    "Q1",
+    "Q3",
+    "Q4",
+    "Q6",
+    "Q7",
+    "Q9",
+    "Q10",
+    "Q13",
+    "Q15",
+    "Q16",
+    "Q19",
+    "Q21",
+    "Q22",
+    "Q23",
+    "Q25",
+    "Q26",
+    "Q27",
+    "Q29",
+    "Q33"
+  ],
+  "cohorts": {
+    "emotion_and_interpersonal_functioning": {
+      "n": 150,
+      "excluded": 0,
+      "results": {
+        "gaussian_cat": {
+          "mean_items": 9.946666666666667,
+          "correlations": {
+            "full_revised_subscale": {
+              "anxiety": {
+                "spearman_rho": 0.9045712002092128,
+                "bootstrap_ci95": [
+                  0.8720731633892236,
+                  0.9263031604993254
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.8449537114903874,
+                "bootstrap_ci95": [
+                  0.7729458923406661,
+                  0.897319062801832
+                ]
+              }
+            },
+            "nonoverlapping_revised_items": {
+              "anxiety": {
+                "spearman_rho": 0.8394519602952163,
+                "bootstrap_ci95": [
+                  0.7874670330514214,
+                  0.8783450644960782
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.6450637323389363,
+                "bootstrap_ci95": [
+                  0.528315809255435,
+                  0.7331562833783186
+                ]
+              }
+            }
+          }
+        },
+        "irt_cat": {
+          "mean_items": 8.22,
+          "correlations": {
+            "full_revised_subscale": {
+              "anxiety": {
+                "spearman_rho": 0.869370302980735,
+                "bootstrap_ci95": [
+                  0.8109725025869196,
+                  0.9089299635930949
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.7935937408583503,
+                "bootstrap_ci95": [
+                  0.7186955304867985,
+                  0.851835690947435
+                ]
+              }
+            },
+            "nonoverlapping_revised_items": {
+              "anxiety": {
+                "spearman_rho": 0.7983962362002928,
+                "bootstrap_ci95": [
+                  0.7211283728636427,
+                  0.8550925337151233
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.5809833803724004,
+                "bootstrap_ci95": [
+                  0.4576728966123949,
+                  0.6839270471092642
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "interpersonal_functioning": {
+      "n": 118,
+      "excluded": 20,
+      "results": {
+        "gaussian_cat": {
+          "mean_items": 10.559322033898304,
+          "correlations": {
+            "full_revised_subscale": {
+              "anxiety": {
+                "spearman_rho": 0.8416384529297132,
+                "bootstrap_ci95": [
+                  0.7669832764265354,
+                  0.8862633586715087
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.8813178600280022,
+                "bootstrap_ci95": [
+                  0.8189530389486122,
+                  0.9215906943130228
+                ]
+              }
+            },
+            "nonoverlapping_revised_items": {
+              "anxiety": {
+                "spearman_rho": 0.7472727778447841,
+                "bootstrap_ci95": [
+                  0.6452813949867426,
+                  0.8180458513494652
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.7270510008060758,
+                "bootstrap_ci95": [
+                  0.6091340842873821,
+                  0.8165770367243143
+                ]
+              }
+            }
+          }
+        },
+        "irt_cat": {
+          "mean_items": 10.09322033898305,
+          "correlations": {
+            "full_revised_subscale": {
+              "anxiety": {
+                "spearman_rho": 0.8511360435910047,
+                "bootstrap_ci95": [
+                  0.7585263613632689,
+                  0.9076420169497869
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.8487818765488476,
+                "bootstrap_ci95": [
+                  0.7728887418241485,
+                  0.9038353284116868
+                ]
+              }
+            },
+            "nonoverlapping_revised_items": {
+              "anxiety": {
+                "spearman_rho": 0.7671417158049868,
+                "bootstrap_ci95": [
+                  0.6630981861519176,
+                  0.8384673453062688
+                ]
+              },
+              "avoidance": {
+                "spearman_rho": 0.7181145032031104,
+                "bootstrap_ci95": [
+                  0.6006699451594221,
+                  0.8109720708665162
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
