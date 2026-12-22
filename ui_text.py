@@ -37,8 +37,34 @@ TEXT = {
                       "این فایل حاوی پاسخ‌های شماست. فقط اگر مایل به شرکت در پژوهش هستید آن را به اشتراک بگذارید."),
     "result": ("Most likely style: {style} ({p:.0%})", "محتمل‌ترین سبک: {style} ({p:.0%})"),
     "based_on": ("Based on {n} questions.", "بر اساس {n} سؤال."),
-    "uncertain": ("At least one score is close to its cut-off. Consider the two continuous scores, too.",
-                  "دست‌کم یکی از نمره‌ها به مرز دسته‌بندی نزدیک است. به هر دو نمرهٔ پیوسته هم توجه کنید."),
+    "borderline": ("Borderline: {first} or {second}", "مرزی: {first} یا {second}"),
+    "uncertain": ("At least one score is close to its cut-off, so the style could change on another day. "
+                  "The two scores say more than the label.",
+                  "دست‌کم یکی از نمره‌ها به مرز دسته‌بندی نزدیک است و سبک ممکن است در نوبتی دیگر تغییر کند. "
+                  "دو نمره از برچسب گویاترند."),
+    "likely_range": ("Likely range {lo:.1f} to {hi:.1f}", "بازهٔ محتمل: {lo:.1f} تا {hi:.1f}"),
+    "percentile": ("**{dim}:** Higher than about {p}% of {group} who took this questionnaire online{span}.", ""),
+    "percentile_span": (" (likely range {lo}% to {hi}%)", ""),
+    "everyone": ("people", ""),
+    "aged": ("people aged {band}", ""),
+    "age": ("Your age (optional, 13 to 80)", ""),
+    "age_help": ("Compares you with your own age group. The app does not store it.", ""),
+    "careless": ("You gave the same answer to many statements in a row, including some with opposite meanings. "
+                 "If you were going quickly, consider starting over.",
+                 "به چند گزارهٔ پشت سر هم، از جمله گزاره‌هایی با معنای مخالف، پاسخ یکسان داده‌اید. "
+                 "اگر با عجله پاسخ داده‌اید، بهتر است دوباره شروع کنید."),
+    "ecr_rs": ("Relationship map (ECR-RS)", "نقشهٔ رابطه‌ها (ECR-RS)"),
+    "rs_intro": ("Nine statements for each relationship you choose. Skip any that do not apply to you.",
+                 "برای هر رابطه‌ای که انتخاب کنید نُه گزاره می‌بینید. رابطه‌هایی را که به شما مربوط نیستند انتخاب نکنید."),
+    "rs_choose": ("Relationships", "رابطه‌ها"),
+    "rs_prompt": ("Choose at least one relationship to begin.", "برای شروع دست‌کم یک رابطه را انتخاب کنید."),
+    "rs_submit": ("Show my map", "نمایش نقشه"),
+    "rs_result": ("Your relationship map", "نقشهٔ رابطه‌های شما"),
+    "rs_target": ("Relationship", "رابطه"),
+    "rs_explanation": ("Lower scores mean feeling more secure in that relationship. Scores run from 1 to 5. "
+                       "There is no reference sample here for this questionnaire, so it gives no style or percentile.",
+                       "نمرهٔ کمتر یعنی احساس امنیت بیشتر در آن رابطه. نمره‌ها از ۱ تا ۵ هستند. "
+                       "برای این پرسش‌نامه نمونهٔ مرجع نداریم، پس سبک یا صدک گزارش نمی‌شود."),
     "anxiety": ("Anxiety", "اضطراب دلبستگی"),
     "avoidance": ("Avoidance", "اجتناب دلبستگی"),
     "estimated": ("Estimated scores (1–5)", "نمره‌های برآوردی (۱ تا ۵)"),

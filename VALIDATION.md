@@ -84,6 +84,30 @@ and full-form administration against the retrospective replay. Record agreement,
 dropout, administration order, and elapsed time. Predefine the primary endpoint and any repeat-test
 interval before examining results.
 
+## Association with outside outcomes
+
+The [aggregate report](reports/external_validation.json) covers three datasets, all CC BY 4.0. Place the files here:
+
+| File | Source |
+|---|---|
+| `data/local/joeng/joeng.xls` | `mmc2.xls` from [Joeng et al. (2017)](https://doi.org/10.1016/j.dib.2017.06.006) |
+| `data/local/shiota/shiota.sav` | `CopingCOVID_Study2_completedataset_8.26.21 FINAL.sav` from [Zenodo](https://zenodo.org/records/23890112) |
+| `data/local/bath/scores.xlsx` | `Total cleaned scores for each questionnaire.xlsx` from the [University of Bath](https://researchdata.bath.ac.uk/938) |
+
+```bash
+python -m pip install pyreadstat xlrd openpyxl
+python validate_external.py
+```
+
+Correlations have percentile bootstrap intervals (2,000 draws). Explained variance is out of fold, 5 folds repeated
+20 times. Style cut-offs are the medians of each training fold. The interval for the advantage of scores over styles
+is an in-sample bootstrap, where the styles have one more parameter, so it leans slightly towards the styles.
+
+**Scoring note for the Bath file.** The archived `Avoidance` and `Anxiety` columns are exact sums of `Q41_1`-`Q41_6`
+and `Q41_7`-`Q41_9`. By their wording, the Q41 items are the disorganised-attachment scale, and the ECR-RS items are
+`Q10_1`-`Q10_9`. The script therefore scores ECR-RS from the raw Q10 answers. It also treats `Q41_1`-`Q41_4` as already
+reversed: this gives an alpha of .86, against -.40 for the values as stored.
+
 ## Persian field study
 
 The first-pass Persian wording is in [questions.fa.json](data/questions.fa.json). The published

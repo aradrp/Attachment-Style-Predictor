@@ -1,0 +1,228 @@
+{
+  "note": "Associations in convenience samples. They do not support predicting health for one person.",
+  "sources": {
+    "joeng": "https://doi.org/10.1016/j.dib.2017.06.006 (mmc2.xls)",
+    "shiota": "https://zenodo.org/records/23890112 (CopingCOVID_Study2_completedataset)",
+    "bath": "https://researchdata.bath.ac.uk/938 (Total cleaned scores)"
+  },
+  "datasets": {
+    "joeng": {
+      "instrument": "ECR-R scale means, Korean students",
+      "n_records": 473,
+      "anxiety_avoidance_r": 0.35929668362410677,
+      "outcomes": {
+        "depression": {
+          "n": 473,
+          "correlation": {
+            "anxiety": {
+              "r": 0.4034435629649032,
+              "bootstrap_ci95": [
+                0.3170322879516149,
+                0.4817875471312247
+              ]
+            },
+            "avoidance": {
+              "r": 0.49836984281255214,
+              "bootstrap_ci95": [
+                0.42291575210447296,
+                0.5691392269924614
+              ]
+            }
+          },
+          "cross_validated_r2": {
+            "scores": 0.29543052402792425,
+            "styles": 0.17808894521071794
+          },
+          "in_sample_r2_gain_of_scores_over_styles_ci95": [
+            0.06479388567171797,
+            0.15750942561687084
+          ]
+        },
+        "trait_anxiety": {
+          "n": 473,
+          "correlation": {
+            "anxiety": {
+              "r": 0.4109725679892016,
+              "bootstrap_ci95": [
+                0.32918033895778753,
+                0.4894669065871755
+              ]
+            },
+            "avoidance": {
+              "r": 0.49688826033402056,
+              "bootstrap_ci95": [
+                0.42219112876744774,
+                0.5678629821008743
+              ]
+            }
+          },
+          "cross_validated_r2": {
+            "scores": 0.29970453079965587,
+            "styles": 0.1754383675756166
+          },
+          "in_sample_r2_gain_of_scores_over_styles_ci95": [
+            0.06915804912900797,
+            0.16120549857082433
+          ]
+        },
+        "self_compassion": {
+          "n": 473,
+          "correlation": {
+            "anxiety": {
+              "r": -0.4207291393717245,
+              "bootstrap_ci95": [
+                -0.49761047829560534,
+                -0.33775642731544375
+              ]
+            },
+            "avoidance": {
+              "r": -0.4916935952434476,
+              "bootstrap_ci95": [
+                -0.5601175124235084,
+                -0.41649401493460514
+              ]
+            }
+          },
+          "cross_validated_r2": {
+            "scores": 0.29980331566959906,
+            "styles": 0.20558924965364345
+          },
+          "in_sample_r2_gain_of_scores_over_styles_ci95": [
+            0.036852303022307055,
+            0.13429240707368761
+          ]
+        }
+      }
+    },
+    "shiota": {
+      "instrument": "ECR-S, 7-point, US adults",
+      "n_records": 314,
+      "anxiety_avoidance_r": 0.24739866148279605,
+      "outcomes": {
+        "distress": {
+          "n": 311,
+          "correlation": {
+            "anxiety": {
+              "r": 0.5233314290814344,
+              "bootstrap_ci95": [
+                0.43081124778248636,
+                0.6060525841136085
+              ]
+            },
+            "avoidance": {
+              "r": 0.2452214344162758,
+              "bootstrap_ci95": [
+                0.12828404846163483,
+                0.35303400766319154
+              ]
+            }
+          },
+          "cross_validated_r2": {
+            "scores": 0.2696802280642384,
+            "styles": 0.21465095178462468
+          },
+          "in_sample_r2_gain_of_scores_over_styles_ci95": [
+            -0.006874104563216054,
+            0.1185350117862811
+          ]
+        },
+        "loneliness": {
+          "n": 310,
+          "correlation": {
+            "anxiety": {
+              "r": 0.458571393266803,
+              "bootstrap_ci95": [
+                0.36065823303599825,
+                0.5458372354775749
+              ]
+            },
+            "avoidance": {
+              "r": 0.5133521132221514,
+              "bootstrap_ci95": [
+                0.4197538073734659,
+                0.6021846703905466
+              ]
+            }
+          },
+          "cross_validated_r2": {
+            "scores": 0.3652869715167556,
+            "styles": 0.22489880498211345
+          },
+          "in_sample_r2_gain_of_scores_over_styles_ci95": [
+            0.06770688608855907,
+            0.1918074116115579
+          ]
+        }
+      },
+      "cronbach_alpha": {
+        "anxiety": 0.7674148743578671,
+        "avoidance": 0.8181235881600024
+      }
+    },
+    "bath": {
+      "instrument": "ECR-RS for a romantic partner, 7-point, UK adults",
+      "n_records": 149,
+      "anxiety_avoidance_r": 0.3403759640427473,
+      "outcomes": {
+        "disorganised": {
+          "n": 149,
+          "correlation": {
+            "anxiety": {
+              "r": 0.6120926437295496,
+              "bootstrap_ci95": [
+                0.5179350063337596,
+                0.701045446604282
+              ]
+            },
+            "avoidance": {
+              "r": 0.4478988607026527,
+              "bootstrap_ci95": [
+                0.28015767697178245,
+                0.6030215067701292
+              ]
+            }
+          },
+          "cross_validated_r2": {
+            "scores": 0.40582598699365,
+            "styles": 0.32500517584808297
+          },
+          "in_sample_r2_gain_of_scores_over_styles_ci95": [
+            -0.015361627030489022,
+            0.17405544641990042
+          ]
+        },
+        "aggression": {
+          "n": 149,
+          "correlation": {
+            "anxiety": {
+              "r": 0.41555325416529504,
+              "bootstrap_ci95": [
+                0.27702173788876405,
+                0.5444418167154093
+              ]
+            },
+            "avoidance": {
+              "r": 0.140289915307461,
+              "bootstrap_ci95": [
+                -0.012491167428872633,
+                0.3010371258340676
+              ]
+            }
+          },
+          "cross_validated_r2": {
+            "scores": 0.1288489574350422,
+            "styles": 0.15242232097057362
+          },
+          "in_sample_r2_gain_of_scores_over_styles_ci95": [
+            -0.11986643079925688,
+            0.0840314096327526
+          ]
+        }
+      },
+      "cronbach_alpha": {
+        "anxiety": 0.861179443441976,
+        "avoidance": 0.8589801653939296
+      }
+    }
+  }
+}

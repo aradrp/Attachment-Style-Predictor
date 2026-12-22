@@ -1,8 +1,8 @@
 # ECR-Lite: Short & Adaptive Attachment-Style Questionnaire (ML)
 
-Given a person's answers to a **short** questionnaire, this project predicts whether they are
-**secure, anxious, avoidant or fearful-avoidant** in close relationships, with class probabilities.
-It answers one question: **how few of the 36 ECR items are enough to reproduce the full test's verdict?**
+Given a person's answers to a **short** questionnaire, this project estimates their **attachment anxiety**
+and **avoidance** in close relationships, with uncertainty, and summarises them as a style
+(secure, anxious, avoidant or fearful-avoidant). It started from one question: **how few of the 36 ECR items are enough to reproduce the full test's verdict?**
 
 - **Data:** ~51k anonymous respondents of the *Experiences in Close Relationships* (ECR) questionnaire,
   from [openpsychometrics.org](https://openpsychometrics.org/_rawdata/) (mirror: `haghish/openpsychometrics`).
@@ -11,8 +11,23 @@ It answers one question: **how few of the 36 ECR items are enough to reproduce t
 - **Adaptive test (new):** the next question depends on previous answers; the test stops when the result is clear.
   **94.1% accuracy with 11.4 questions on average** (vs. 82.6% for a fixed test of the same length),
   or 89.7% with 8.8 questions.
+- **What 94% means:** agreement with the full 36-item form, not certainty about a person. The full form itself
+  would give the same person the same style only about **77-79%** of the time ([details](#how-stable-is-a-style)).
+- **Relationship map (ECR-RS):** nine questions each about mother, father, partner and best friend.
 
 ![adaptive vs fixed](reports/cat_vs_fixed.png)
+
+## What the result shows
+1. **Two scores** from 1 to 5, each with a likely range (one standard deviation).
+2. **Percentiles** among people who took this questionnaire online, optionally within the same age group
+   (`models/norms.json`, English only). These are not population norms.
+3. **A style as a short summary.** If either score has less than 80% certainty about its side of the cut-off, the app
+   says "borderline" and names the two closest styles.
+4. **A gentle note** after 8 or more identical answers in a row that include statements with opposite meanings.
+
+The **ECR-RS** mode ([Fraley et al., 2011](https://labs.psychology.illinois.edu/~rcfraley/measures/relstructures.htm))
+places each chosen relationship on one map. It gives no style or percentile, because this project has no reference
+sample for it. The Persian wording is a draft translation that has not been validated.
 
 ## ECR-Lite update
 
@@ -81,7 +96,41 @@ The gain comes from *who* gets the extra questions: people far from a cut-off fi
 people keep answering (at 90% precision, 1.7% need 30+ questions). Caveat: this is a simulation on complete
 questionnaires; order/context effects of a truly adaptive administration are not captured.
 
+## How stable is a style?
+`python reliability.py` asks whether the full 36-item form would give the same person the same style twice.
+
+| Estimate | Same style |
+|---|---:|
+| Two simulated full administrations, person unchanged (item response model) | 79.1% |
+| Projected from random halves of real answers (n = 46,409) | 77.2% |
+| Observed between two 18-item halves of real answers | 71.0% |
+
+In the simulation, agreement is 59% for people within 0.25 points of a cut-off and 97% for those more than 0.5 away.
+That is why the app leads with scores and has a "borderline" result. Both full-form figures are model-based
+estimates. This project has no real repeat measurements.
+
+## Does it relate to anything outside the questionnaire?
+`python validate_external.py` uses three public datasets. The last two columns show how much of the variation in each
+outcome is explained out of sample.
+
+| Dataset | Outcome | n | r with anxiety | r with avoidance | Two scores | Four styles |
+|---|---|---:|---:|---:|---:|---:|
+| [Korean students](https://doi.org/10.1016/j.dib.2017.06.006), ECR-R | Depression | 473 | .40 | .50 | 29.5% | 17.8% |
+| | Trait anxiety | 473 | .41 | .50 | 30.0% | 17.5% |
+| | Self-compassion | 473 | -.42 | -.49 | 30.0% | 20.6% |
+| [US adults](https://zenodo.org/records/23890112), ECR-S | Distress (DASS-21) | 311 | .52 | .25 | 27.0% | 21.5% |
+| | Loneliness | 310 | .46 | .51 | 36.5% | 22.5% |
+| [UK adults](https://researchdata.bath.ac.uk/938), ECR-RS partner | Disorganised attachment | 149 | .61 | .45 | 40.6% | 32.5% |
+| | Aggression | 149 | .42 | .14 | 12.9% | 15.2% |
+
+The two scores explain more than the four styles for six of the seven outcomes. The advantage is clear for loneliness
+and the three Korean outcomes. For distress, disorganised attachment and aggression its 95% interval includes zero,
+and for aggression the styles did slightly better. These are group-level associations in
+convenience samples. **They cannot tell one person whether they are depressed or lonely, and the app does not try.**
+
 ## Further findings
+- **Careless answers barely matter for the model.** The rule flags 1.6% of training records. Dropping them leaves
+  hold-out accuracy unchanged at 83.6%, so the shipped models keep them.
 - **Choosing items matters, but modestly.** 300 random 6+6 item sets reach 80.2% (5th-95th pct: 78.3-81.8%) vs 83.4% for
   the selected set; most of the accuracy comes from the *number* of items. Nine of the 12 selected items were chosen in every CV fold,
   the other three in 20-80% of folds (stable core, interchangeable tail).
@@ -115,6 +164,8 @@ python evaluate.py holdout
 python evaluate.py export-irt
 python train.py --k 12
 python analysis.py
+python reliability.py
+python norms.py
 ```
 
 `train.py` rebuilds the Gaussian and fixed models. `evaluate.py export-irt` rebuilds the IRT item bank.
@@ -128,13 +179,18 @@ should produce 3.00 for both scores and a one-row CSV with headers `Q1` through 
 ```
 model.py      scoring rules, labels, fixed-length ThresholdModel (JSON-serialisable)
 cat.py        adaptive test (Gaussian posterior, item selection, stopping rule, simulator)
+norms.py      percentiles by age band
+quality.py    careless-answer rule
+ecr_rs.py     ECR-RS items and scoring
 irt.py        logistic graded-response calibration and ordinal adaptive engine
 train.py      cleaning, item selection, model comparison, plots, export
 analysis.py   CV, random baseline, calibration, error analysis, subgroups, adaptive evaluation
 evaluate.py   ECR-S benchmark, IRT export, compatible independent ECR evaluation
+reliability.py    stability of the full-form style, effect of careless answers
+validate_external.py  link to depression, loneliness and other outcomes in three public datasets
 evaluate_pitt.py  independent, cross-form Pittsburgh ECR-R evaluation
 study_fa.py   reliability, factor analysis, and cohort-based Persian calibration
-app.py        bilingual Streamlit demo and Persian pilot
+app.py        bilingual Streamlit demo, ECR-RS map and Persian pilot
 tests/        pytest suite (scoring, model, adaptive test, app smoke test); CI in .github/workflows
 data/         development data and English/Persian question banks
 models/       fixed/Gaussian model and ordinal IRT calibration

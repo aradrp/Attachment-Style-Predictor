@@ -3,6 +3,7 @@
 Run:  python train.py --k 12
 
 Outputs: models/ecr_lite.json (fixed-length model + adaptive-test parameters),
+         models/norms.json (percentiles by age band),
          reports/results.json, reports/f1_vs_items.png, reports/confusion_matrix.png
 For the extra evaluation (CV, calibration, adaptive test, ...) run `python analysis.py`.
 """
@@ -21,6 +22,7 @@ from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score,
 from sklearn.model_selection import train_test_split
 
 import cat
+import norms
 from model import (ANXIETY, AVOID, CLASSES, ITEMS, ThresholdModel, recode,
                    subscale_scores, to_label)
 
@@ -157,6 +159,7 @@ def main(k):
                 "med_a": dmed_a, "med_v": dmed_v},
         "n_respondents": int(len(df)),
     }))
+    norms.save(norms.build(df.age, anx, avo))
     results["deployed_items"] = items_all
     Path("reports/results.json").write_text(json.dumps(results, indent=1))
     print(f"Saved {MODEL_PATH} and reports/")
