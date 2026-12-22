@@ -1,0 +1,59 @@
+{
+  "simulated_repeat": {
+    "n_simulated": 100000,
+    "same_style": 0.7913,
+    "score_r": [
+      0.9261601568259566,
+      0.944216393846148
+    ],
+    "same_style_by_distance_from_nearest_cutoff": [
+      {
+        "range": [
+          0,
+          0.25
+        ],
+        "share": 0.37097,
+        "same_style": 0.5871364261261018
+      },
+      {
+        "range": [
+          0.25,
+          0.5
+        ],
+        "share": 0.24753,
+        "same_style": 0.8228901547287197
+      },
+      {
+        "range": [
+          0.5,
+          5
+        ],
+        "share": 0.3815,
+        "same_style": 0.9693315858453473
+      }
+    ]
+  },
+  "split_half": {
+    "n": 46409,
+    "splits": 100,
+    "same_style_between_18_item_halves": 0.7096963950957788,
+    "spearman_brown_reliability": {
+      "anxiety": 0.9173757896967263,
+      "avoidance": 0.9381452122704173
+    },
+    "projected_same_style_full_form": 0.7718189377573685
+  },
+  "careless_answers": {
+    "rule": "8+ identical answers in a row across opposite meanings",
+    "flagged_train": 0.016376222156382146,
+    "flagged_test": 0.014436543848308555,
+    "trained_on_all": {
+      "accuracy_all_test": 0.8359189829778065,
+      "accuracy_unflagged_test": 0.8355924792304329
+    },
+    "trained_without_flagged": {
+      "accuracy_all_test": 0.8361344537815126,
+      "accuracy_unflagged_test": 0.8358111062527328
+    }
+  }
+}

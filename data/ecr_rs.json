@@ -1,0 +1,19 @@
+{
+  "items": {
+    "RS1": "It helps to turn to this person in times of need.",
+    "RS2": "I usually discuss my problems and concerns with this person.",
+    "RS3": "I talk things over with this person.",
+    "RS4": "I find it easy to depend on this person.",
+    "RS5": "I don't feel comfortable opening up to this person.",
+    "RS6": "I prefer not to show this person how I feel deep down.",
+    "RS7": "I often worry that this person doesn't really care for me.",
+    "RS8": "I'm afraid that this person may abandon me.",
+    "RS9": "I worry that this person won't care about me as much as I care about him or her."
+  },
+  "targets": {
+    "mother": {"name": "Mother", "intro": "Answer about your mother or a mother-like figure."},
+    "father": {"name": "Father", "intro": "Answer about your father or a father-like figure."},
+    "partner": {"name": "Partner", "intro": "Answer about your dating or marital partner. If you are not in a relationship, answer about a former partner or a relationship you would like to have."},
+    "friend": {"name": "Best friend", "intro": "Answer about your best friend."}
+  }
+}
