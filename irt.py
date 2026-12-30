@@ -104,9 +104,11 @@ class ItemBank:
 
 
 class AdaptiveTest:
-    def __init__(self, bank, confidence=0.9, max_items=36, min_items=4, available_items=None):
+    def __init__(self, bank, confidence=0.9, max_items=36, min_items=4, available_items=None, max_sd=None):
+        if confidence is None and max_sd is None:
+            raise ValueError("Set confidence or max_sd, or both.")
         self.bank = bank
-        self.confidence = confidence
+        self.confidence, self.max_sd = confidence, max_sd
         available = set(ITEMS if available_items is None else available_items)
         self.available = np.array([item in available for item in ITEMS])
         self.max_items = min(max_items, int(self.available.sum()))
@@ -165,14 +167,33 @@ class AdaptiveTest:
         sides = [self._side_probability(dim) for dim in range(2)]
         return min(max(p, 1 - p) for p in sides)
 
+    def estimates(self):
+        """(mean, standard deviation) of the two full-form scores."""
+        means = (self.weights * self.mean).sum(axis=1)
+        variances = (self.weights * (np.maximum(self.variance, 0) + (self.mean - means[:, None]) ** 2)).sum(1)
+        return [(mean / len(items), np.sqrt(variance) / len(items))
+                for mean, variance, items in zip(means, variances, DIMENSIONS)]
+
+    def deviations(self):
+        return tuple(sd for _, sd in self.estimates())
+
+    def _style_open(self):
+        return self.confidence is not None and self.certainty() < self.confidence
+
+    def _scores_open(self):
+        return self.max_sd is not None and max(self.deviations()) > self.max_sd
+
     @property
     def done(self):
         n = len(self.asked)
-        return n >= self.max_items or (n >= self.min_items and self.certainty() >= self.confidence)
+        return n >= self.max_items or (n >= self.min_items and not self._style_open() and not self._scores_open())
 
     def next_item(self):
-        sides = [abs(self._side_probability(dim) - 0.5) for dim in range(2)]
-        for dim in np.argsort(sides):
+        if self._scores_open() and not self._style_open():
+            order = np.argsort([-sd for sd in self.deviations()], kind="stable")
+        else:
+            order = np.argsort([abs(self._side_probability(dim) - 0.5) for dim in range(2)])
+        for dim in order:
             items = self._remaining(dim)
             items = items[self.available[items]]
             if not len(items):
@@ -189,10 +210,7 @@ class AdaptiveTest:
         return None
 
     def result(self):
-        means = (self.weights * self.mean).sum(axis=1)
-        variances = (self.weights * (np.maximum(self.variance, 0) + (self.mean - means[:, None]) ** 2)).sum(1)
-        estimates = [(mean / len(items), np.sqrt(variance) / len(items))
-                     for mean, variance, items in zip(means, variances, DIMENSIONS)]
+        estimates = self.estimates()
         pa, pv = (self._side_probability(dim) for dim in range(2))
         probabilities = np.array([(1 - pa) * (1 - pv), pa * (1 - pv), (1 - pa) * pv, pa * pv])
         return {"anxiety": estimates[0], "avoidance": estimates[1], "proba": probabilities,

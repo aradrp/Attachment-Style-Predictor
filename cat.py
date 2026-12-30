@@ -17,6 +17,12 @@ Policy
 * Stop as soon as both dimensions are on a known side of their cut-off with
   probability >= `confidence` (or `max_items` is reached).
 
+A second goal, `max_sd`, targets the scores instead of the style: ask about the
+score with the wider range and stop when both standard deviations are at most
+`max_sd`. Use `confidence=None` for this goal alone, or set both to need both.
+In this Gaussian model the ranges do not depend on the answers, so the score
+goal alone gives everybody the same questions. In `irt.py` they do depend on them.
+
 People far from a cut-off finish after few questions; borderline people get
 more questions -- which is exactly where extra questions help.
 """
@@ -53,14 +59,17 @@ class AdaptiveTest:
         t.result()
     """
 
-    def __init__(self, params: dict, confidence: float = 0.9, max_items: int = 36,
-                 min_items: int = 4, reversed_items=None, available_items=None):
+    def __init__(self, params: dict, confidence: float | None = 0.9, max_items: int = 36,
+                 min_items: int = 4, reversed_items=None, available_items=None,
+                 max_sd: float | None = None):
+        if confidence is None and max_sd is None:
+            raise ValueError("Set confidence or max_sd, or both.")
         self.reversed = set(REVERSED if reversed_items is None else reversed_items)
         self.mu = np.asarray(params["mu"], float).copy()
         self.S = np.asarray(params["cov"], float).copy()
         self.cut = {"a": params["med_a"], "v": params["med_v"]}
         self.available = set(ITEMS if available_items is None else available_items)
-        self.confidence, self.min_items = confidence, min_items
+        self.confidence, self.min_items, self.max_sd = confidence, min_items, max_sd
         self.max_items = min(max_items, len(self.available))
         self.asked: list[str] = []
         self.answers: dict[str, int] = {}
@@ -87,6 +96,17 @@ class AdaptiveTest:
         """The smaller of the two marginal probabilities of being on the predicted side."""
         return min(self._p_correct_side("a"), self._p_correct_side("v"))
 
+    def deviations(self) -> tuple[float, float]:
+        """Standard deviations of the anxiety and avoidance estimates."""
+        post = self.posterior()
+        return post["a"][1], post["v"][1]
+
+    def _style_open(self):
+        return self.confidence is not None and self.certainty() < self.confidence
+
+    def _scores_open(self):
+        return self.max_sd is not None and max(self.deviations()) > self.max_sd
+
     @property
     def done(self) -> bool:
         n = len(self.asked)
@@ -94,14 +114,18 @@ class AdaptiveTest:
             return True
         if n < self.min_items:
             return False
-        return self.certainty() >= self.confidence
+        return not self._style_open() and not self._scores_open()
 
     # ---- policy ----------------------------------------------------------
     def next_item(self) -> str | None:
         if len(self.asked) >= 36:
             return None
-        pa, pv = self._p_correct_side("a"), self._p_correct_side("v")
-        d = "a" if pa <= pv else "v"
+        if self._scores_open() and not self._style_open():
+            sa, sv = self.deviations()
+            d = "a" if sa >= sv else "v"
+        else:
+            pa, pv = self._p_correct_side("a"), self._p_correct_side("v")
+            d = "a" if pa <= pv else "v"
         # if that dimension is exhausted, fall back to the other one
         cand = [i for i in self._idx[d] if ITEMS[i] in self.available and ITEMS[i] not in self.asked]
         if not cand:

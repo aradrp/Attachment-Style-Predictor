@@ -1,6 +1,7 @@
 """Streamlit demo for fixed and adaptive ECR-Lite, ECR-RS and the Persian pilot."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 import altair as alt
@@ -14,10 +15,12 @@ import ecr_rs
 import irt
 import norms
 import quality
+import report_card
 from model import ANXIETY, CLASSES, ITEMS, REVERSED, ThresholdModel, recode, subscale_scores
 from ui_text import DESCRIPTIONS, LIKERT, STYLES, TEXT
 
 BASE = Path(__file__).parent
+PRECISE_SD = 0.3  # evaluated in reports/stopping_goals.json
 st.set_page_config(page_title="ECR-Lite", page_icon="🧭")
 
 
@@ -59,7 +62,7 @@ def show_scores(anxiety, avoidance, heading, deviations=None):
         column.metric(t(dim), f"{score:.2f}")
         if deviations and deviations[i] >= 0.05:
             lo, hi = (min(max(score + sign * deviations[i], 1), 5) for sign in (-1, 1))
-            column.caption(t("likely_range", lo=lo, hi=hi))
+            column.caption(t("likely_range", lo=f"{lo:.1f}", hi=f"{hi:.1f}"))
 
 
 def show_percentiles(scores):
@@ -83,6 +86,41 @@ def careless_note(answers, reversed_items=REVERSED, dimension=ecr_dimension):
         st.info(t("careless"))
 
 
+def save_and_compare(instrument, scores, names, summary=""):
+    card = report_card.create(instrument, locale, scores, date.today())
+    with st.expander(t("card_heading")):
+        st.write(t("card_intro"))
+        page = report_card.render(card, {
+            "title": t("card_title"), "headers": ["", t("anxiety"), t("avoidance")], "rows": names,
+            "range": t("likely_range", lo="{lo:.1f}", hi="{hi:.1f}"), "summary": summary, "note": t("card_note")})
+        st.download_button(t("card_download"), page, f"ecr-lite-{card['date']}.html", mime="text/html")
+        upload = st.file_uploader(t("card_upload"), type="html", key="card_upload", max_upload_size=1)
+        if upload is None:
+            return
+        try:
+            earlier = report_card.parse(upload.getvalue())
+        except ValueError:
+            st.error(t("card_bad_file"))
+            return
+        try:
+            rows = report_card.compare(earlier, card)
+        except ValueError:
+            st.error(t("card_mismatch"))
+            return
+        st.markdown(f"**{t('card_since', day=earlier['date'])}**")
+        several = len(card["scores"]) > 1
+        table = pd.DataFrame([{t("score_name"): f"{names[row['key']]} · {t(row['dimension'])}" if several
+                               else t(row["dimension"]),
+                               t("before"): f"{row['before']:.2f}", t("after"): f"{row['after']:.2f}",
+                               t("change"): f"{row['change']:+.2f}"} for row in rows])
+        st.dataframe(table, hide_index=True, width="stretch")
+        for row in rows:
+            if row["beyond_noise"] is not None:
+                st.markdown(t("beyond_noise" if row["beyond_noise"] else "within_noise", dim=t(row["dimension"])))
+        if rows[0]["beyond_noise"] is None:
+            st.caption(t("no_verdict"))
+
+
 def show_result(anxiety, avoidance, probabilities, cuts, n, certainty, answers):
     if language:
         st.warning(t("preview_warning"))
@@ -94,12 +132,14 @@ def show_result(anxiety, avoidance, probabilities, cuts, n, certainty, answers):
     labels = [STYLES[style][language] for style in CLASSES]
     first, second = probabilities.argsort()[::-1][:2]
     if certainty < 0.8:
-        st.subheader(t("borderline", first=labels[first], second=labels[second]))
+        summary = t("borderline", first=labels[first], second=labels[second])
+        st.subheader(summary)
         st.write(t("uncertain"))
         for i in (first, second):
             st.markdown(f"**{labels[i]}:** {DESCRIPTIONS[CLASSES[i]][language]}")
     else:
-        st.subheader(t("result", style=labels[first], p=probabilities[first]))
+        summary = t("result", style=labels[first], p=probabilities[first])
+        st.subheader(summary)
         st.write(DESCRIPTIONS[CLASSES[first]][language])
     st.caption(t("based_on", n=n))
 
@@ -118,6 +158,8 @@ def show_result(anxiety, avoidance, probabilities, cuts, n, certainty, answers):
         st.pyplot(fig)
         plt.close(fig)
     st.caption(t("explanation"))
+    save_and_compare("ecr", {"general": {"anxiety": anxiety, "avoidance": avoidance}},
+                     {"general": t("card_general")}, summary)
 
 
 def adaptive_mode():
@@ -126,11 +168,14 @@ def adaptive_mode():
     engine = st.radio(t("engine"), engines, format_func=t, horizontal=True, on_change=reset_quiz)
     if "test" not in ss:
         st.write(t("adaptive_intro"))
+        goal = st.radio(t("goal"), ("precise", "quick"), format_func=t, horizontal=True)
+        st.caption(t(f"{goal}_help"))
         levels = {"80%": 0.8, "90%": 0.9, "95%": 0.95}
         confidence = levels[st.select_slider(t("precision"), options=list(levels), value="90%")]
         if st.button(t("start")):
-            ss.test = (irt.AdaptiveTest(ordinal, confidence) if engine == "irt"
-                       else cat.AdaptiveTest(bundle["cat"], confidence))
+            max_sd = PRECISE_SD if goal == "precise" else None
+            ss.test = (irt.AdaptiveTest(ordinal, confidence, max_sd=max_sd) if engine == "irt"
+                       else cat.AdaptiveTest(bundle["cat"], confidence, max_sd=max_sd))
             ss.finish = False
             st.rerun()
         return
@@ -147,7 +192,11 @@ def adaptive_mode():
     item = test.next_item()
     n = len(test.asked)
     certainty = test.certainty()
-    st.progress(certainty, text=t("certainty", p=certainty))
+    if test.max_sd is not None and certainty >= test.confidence:
+        narrowing = min(test.max_sd / max(test.deviations()), 1.0)
+        st.progress(narrowing, text=t("narrowing", p=narrowing))
+    else:
+        st.progress(certainty, text=t("certainty", p=certainty))
     with st.form(f"adaptive_{n}"):
         st.markdown(f"**{t('question', n=n + 1)}**")
         value = answer_widget(questions[item], f"ans_{item}")
@@ -207,6 +256,8 @@ def persian_pilot():
         show_scores(anxiety, avoidance, t("pilot_scores"))
         st.caption(t("download_note"))
         st.download_button(t("download"), raw.to_csv(index=False), "ecr-fa.local.csv", mime="text/csv")
+        save_and_compare("ecr", {"general": {"anxiety": (anxiety, 0), "avoidance": (avoidance, 0)}},
+                         {"general": t("card_general")})
 
 
 def relationship_chart(table):
@@ -261,6 +312,9 @@ def relationship_mode():
                  column_config={t(dim): st.column_config.NumberColumn(format="%.2f")
                                 for dim in ("anxiety", "avoidance")})
     st.caption(t("rs_explanation"))
+    scores = {target: ecr_rs.score(given) for target, given in result.items()}
+    save_and_compare("ecr_rs", {target: {"anxiety": (a, 0), "avoidance": (v, 0)} for target, (a, v) in scores.items()},
+                     names)
 
 
 if language:

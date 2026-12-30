@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 import cat
-from model import ITEMS, REVERSED, to_label
+from model import ANXIETY, AVOID, ITEMS, REVERSED, to_label
 
 
 @pytest.fixture(scope="module")
@@ -57,3 +57,47 @@ def test_adaptive_beats_chance_and_is_shorter_than_full_test(synthetic, params):
     assert (pred == y[sel]).mean() > 0.85
     assert used.mean() < 20
     assert np.allclose(proba.sum(1), 1)
+
+
+def engines(synthetic, **options):
+    import irt
+    params = cat.fit_params(synthetic["recoded"].values, synthetic["med_a"], synthetic["med_v"])
+    bank = irt.ItemBank(irt.fit(synthetic["recoded"], (synthetic["med_a"], synthetic["med_v"])))
+    return cat.AdaptiveTest(params, **options), irt.AdaptiveTest(bank, **options)
+
+
+def answer_all(test, row):
+    while not test.done:
+        item = test.next_item()
+        test.answer(item, int(row[ITEMS.index(item)]))
+    return test
+
+
+def test_score_goal_stops_only_when_both_ranges_are_narrow_enough(synthetic):
+    for test in engines(synthetic, confidence=None, max_sd=0.25):
+        while not test.done:
+            assert len(test.asked) < test.min_items or max(test.deviations()) > 0.25
+            item = test.next_item()
+            test.answer(item, int(synthetic["raw"][0][ITEMS.index(item)]))
+        assert max(test.deviations()) <= 0.25
+        assert 4 <= len(test.asked) < 36
+
+
+def test_score_goal_asks_about_the_wider_range_next(synthetic):
+    for test in engines(synthetic, confidence=None, max_sd=0.2):
+        for _ in range(6):
+            wider = ANXIETY if test.deviations()[0] >= test.deviations()[1] else AVOID
+            item = test.next_item()
+            assert item in wider
+            test.answer(item, 3)
+
+
+def test_both_goals_together_need_both_conditions(synthetic):
+    for test in engines(synthetic, confidence=0.9, max_sd=0.3):
+        answer_all(test, synthetic["raw"][1])
+        assert test.certainty() >= 0.9 and max(test.deviations()) <= 0.3
+
+
+def test_a_goal_is_required(synthetic):
+    with pytest.raises(ValueError, match="confidence or max_sd"):
+        engines(synthetic, confidence=None)

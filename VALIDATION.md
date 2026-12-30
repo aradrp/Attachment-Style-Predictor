@@ -43,6 +43,18 @@ Reproduce the benchmark with `python evaluate.py holdout`. The [aggregate report
 includes Wilson intervals, macro-F1, calibration error, score MAE and test-length quantiles. The
 adaptive runs replay answers from complete questionnaires and cannot measure order effects.
 
+## Stopping goals and the change rule
+
+`python evaluate.py goals` compares stopping on style certainty alone (quick) with also requiring a standard deviation
+of at most 0.3 on both scores (precise). It uses the Gaussian engine on the same held-out split and writes the
+[aggregate report](reports/stopping_goals.json). In the Gaussian engine the ranges do not depend on the answers, so only
+the style condition makes the length differ between people.
+
+`python reliability.py` also checks the rule that compares two saved results. It simulates 2,000 people from the shipped
+item response model, gives them the test twice and counts flags with and without a true shift
+(`change_rule` in the [report](reports/reliability.json)). The simulation assumes independent answers given the trait.
+Memory of earlier answers and real test-retest intervals need prospective data.
+
 ## Independent Pittsburgh comparison
 
 Two intake cohorts from [Pilkonis (2018), University of Pittsburgh](https://d-scholarship.pitt.edu/id/eprint/35398)
