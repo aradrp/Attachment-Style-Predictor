@@ -1,7 +1,11 @@
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
+
+import report_card
+import ui_text
 
 pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
@@ -135,3 +139,72 @@ def test_ecr_rs_scores_each_chosen_relationship_without_a_style(language, button
     assert not at.subheader and not at.number_input
     at.multiselect[0].set_value(["friend"]).run()   # a changed selection clears the old map
     assert not at.dataframe
+
+
+def upload(at, card):
+    page = report_card.render(card, {"title": "", "headers": [], "rows": {k: k for k in card["scores"]},
+                                     "range": "{lo}{hi}", "note": ""})
+    at.get("file_uploader")[0].set_value(("earlier.html", page.encode(), "text/html")).run()
+    assert not at.exception
+    return at
+
+
+def general(anxiety, avoidance, language="en"):
+    return report_card.create("ecr", language, {"general": {"anxiety": (anxiety, .3), "avoidance": (avoidance, .3)}},
+                              date(2026, 11, 1))
+
+
+def test_earlier_result_is_compared_with_the_current_one():
+    at = submit_fixed(open_app(mode="fixed"), lambda q: 3)   # both scores close to 3
+    assert at.get("download_button")
+    at = upload(at, general(3.1, 1.2))
+    text = page_text(at)
+    assert "Change since 2026-11-01" in text
+    assert "**Anxiety:** A change this size can be normal measurement noise." in text
+    assert "**Avoidance:** The change is larger than normal measurement noise." in text
+    assert at.subheader                                     # the result itself is still shown
+
+
+def test_unusable_earlier_results_give_a_clear_message():
+    at = submit_fixed(open_app(mode="fixed"), lambda q: 3)
+    at = upload(at, general(3, 3, "fa"))
+    assert "different questionnaire" in at.error[0].value
+    at.get("file_uploader")[0].set_value(("page.html", b"<html></html>", "text/html")).run()
+    assert not at.exception
+    assert "could not be read" in at.error[0].value
+
+
+@pytest.mark.parametrize("goal, engine", [("precise", "gaussian"), ("precise", "irt"), ("quick", "gaussian")])
+def test_precise_goal_narrows_both_ranges(goal, engine):
+    at = open_app()
+    next(r for r in at.radio if r.label == "Adaptive engine").set_value(engine).run()
+    next(r for r in at.radio if r.label == "Test length").set_value(goal).run()
+    next(b for b in at.button if b.label == "Start").click().run()
+    while questions := [r for r in at.radio if r.key and r.key.startswith("ans_")]:
+        questions[0].set_value(1)
+        next(b for b in at.button if b.label == "Next").click().run()
+        assert not at.exception
+    test = at.session_state["test"]
+    assert test.certainty() >= 0.9
+    assert (max(test.deviations()) <= 0.3) == (goal == "precise")
+
+
+def test_persian_and_relationship_results_are_compared_without_a_verdict():
+    at = open_app("fa")
+    for radio in [r for r in at.radio if r.key and r.key.startswith("pilot_Q")]:
+        radio.set_value(3)
+    next(b for b in at.button if b.label == "محاسبهٔ نمره‌ها").click().run()
+    at = upload(at, general(1.0, 5.0, "fa"))
+    assert "تغییر از تاریخ 2026-11-01" in page_text(at)
+    assert ui_text.TEXT["no_verdict"][1] in [c.value for c in at.caption]
+
+    at = open_app(mode="ecr_rs")
+    at.multiselect[0].set_value(["mother", "friend"]).run()
+    for radio in [r for r in at.radio if r.key and r.key.startswith("rs_")]:
+        radio.set_value(4)
+    next(b for b in at.button if b.label == ui_text.TEXT["rs_submit"][0]).click().run()
+    earlier = report_card.create("ecr_rs", "en", {"mother": {"anxiety": (1, 0), "avoidance": (1, 0)}}, date(2026, 11, 1))
+    at = upload(at, earlier)
+    table = next(d.value for d in at.dataframe if "Before" in d.value.columns)
+    assert len(table) == 2 and all("other" in name for name in table["Score"])   # friend has no earlier score
+    assert ui_text.TEXT["no_verdict"][0] in [c.value for c in at.caption]

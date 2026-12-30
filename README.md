@@ -8,14 +8,15 @@ and **avoidance** in close relationships, with uncertainty, and summarises them 
   from [openpsychometrics.org](https://openpsychometrics.org/_rawdata/) (mirror: `haghish/openpsychometrics`).
   After removing missing/invalid rows: **46,409** respondents.
 - **Fixed 12-item test:** 83.6% hold-out accuracy (5-fold CV: 83.4% +- 0.4) on 4 balanced classes (chance = 25%).
-- **Adaptive test (new):** the next question depends on previous answers; the test stops when the result is clear.
-  **94.1% accuracy with 11.4 questions on average** (vs. 82.6% for a fixed test of the same length),
-  or 89.7% with 8.8 questions.
+- **Adaptive test:** each answer helps choose the next question. The **precise** goal (default) narrows both scores
+  and takes about 13 questions. The **quick** goal stops once the style is clear, after about 9.
+  At a 95% threshold, quick reaches **94.1% accuracy with 11.4 questions on average** (vs. 82.6% for a fixed test of the
+  same length).
 - **What 94% means:** agreement with the full 36-item form, not certainty about a person. The full form itself
   would give the same person the same style only about **77-79%** of the time ([details](#how-stable-is-a-style)).
 - **Relationship map (ECR-RS):** nine questions each about mother, father, partner and best friend.
 
-![adaptive vs fixed](reports/cat_vs_fixed.png)
+<img src="docs/app-result.png" alt="Result page: two scores with likely ranges, percentiles, and the style summary" width="640">
 
 ## What the result shows
 1. **Two scores** from 1 to 5, each with a likely range (one standard deviation).
@@ -24,6 +25,9 @@ and **avoidance** in close relationships, with uncertainty, and summarises them 
 3. **A style as a short summary.** If either score has less than 80% certainty about its side of the cut-off, the app
    says "borderline" and names the two closest styles.
 4. **A gentle note** after 8 or more identical answers in a row that include statements with opposite meanings.
+
+5. **A result file to keep.** The person can download their scores and upload the file after a later test to see what
+   changed. It holds no answers, and the app keeps no copy ([how changes are judged](#has-a-score-really-changed)).
 
 The **ECR-RS** mode ([Fraley et al., 2011](https://labs.psychology.illinois.edu/~rcfraley/measures/relstructures.htm))
 places each chosen relationship on one map. It gives no style or percentile, because this project has no reference
@@ -92,9 +96,26 @@ Hold-out results (9,282 respondents, simulated on their real answers; accuracy i
 | 95% | 11.4 | 9 | 21 | 0.941 | 0.826 |
 | 98% | 14.0 | 12 | 25 | 0.970 | 0.849 |
 
+![adaptive vs fixed](reports/cat_vs_fixed.png)
+
 The gain comes from *who* gets the extra questions: people far from a cut-off finish in 4-6 questions, borderline
 people keep answering (at 90% precision, 1.7% need 30+ questions). Caveat: this is a simulation on complete
 questionnaires; order/context effects of a truly adaptive administration are not captured.
+
+### Quick or precise?
+The table above is the quick goal. It can stop early for people far from a cut-off, which leaves their scores rough.
+The precise goal also requires a standard deviation of at most 0.3 on both scores
+(`python evaluate.py goals`, same 9,282 respondents):
+
+| Goal | Certainty | Mean questions | 90th pct | Mean score error | Style agreement |
+|---|---|---:|---:|---:|---:|
+| Quick | 90% | 8.8 | 17 | 0.280 | 89.8% |
+| Quick | 95% | 11.4 | 21 | 0.242 | 94.2% |
+| **Precise (app default)** | **90%** | **12.8** | **20** | **0.185** | **93.9%** |
+| Precise | 95% | 14.4 | 23 | 0.172 | 96.6% |
+
+Precise at 90% asks 1.4 more questions than quick at 95%. It gives the same style agreement and about 23% less score error. (Quick figures differ from older reports by two or three
+people out of 9,282. Those were made before the library versions were pinned.)
 
 ## How stable is a style?
 `python reliability.py` asks whether the full 36-item form would give the same person the same style twice.
@@ -108,6 +129,20 @@ questionnaires; order/context effects of a truly adaptive administration are not
 In the simulation, agreement is 59% for people within 0.25 points of a cut-off and 97% for those more than 0.5 away.
 That is why the app leads with scores and has a "borderline" result. Both full-form figures are model-based
 estimates. This project has no real repeat measurements.
+
+### Has a score really changed?
+The comparison calls a change larger than normal noise when it exceeds 1.96 standard errors of a difference. That
+counts the measurement error of the full form (0.23 anxiety, 0.21 avoidance) and the uncertainty of each short test.
+Simulated on 2,000 people who take the test twice:
+
+| Between the two tests | Precise | Quick | Fixed 12 |
+|---|---:|---:|---:|
+| Nothing changed (false alarms) | 5% | 5% | 5% |
+| Both traits rose by half a standard deviation | 12% | 7% | 14% |
+| Both traits rose by one standard deviation | 32% | 16% | 37% |
+
+False alarms are rare, but most real changes are missed, so "can be noise" never means "nothing changed". The app gives
+no such verdict for the Persian wording or ECR-RS, because this project has no error estimate for them.
 
 ## Does it relate to anything outside the questionnaire?
 `python validate_external.py` uses three public datasets. The last two columns show how much of the variation in each
@@ -161,6 +196,7 @@ After activating the environment, use these commands to run the checks or reprod
 ```bash
 python -m pytest -q
 python evaluate.py holdout
+python evaluate.py goals
 python evaluate.py export-irt
 python train.py --k 12
 python analysis.py
@@ -181,12 +217,13 @@ model.py      scoring rules, labels, fixed-length ThresholdModel (JSON-serialisa
 cat.py        adaptive test (Gaussian posterior, item selection, stopping rule, simulator)
 norms.py      percentiles by age band
 quality.py    careless-answer rule
+report_card.py  downloadable result file and comparison with an earlier one
 ecr_rs.py     ECR-RS items and scoring
 irt.py        logistic graded-response calibration and ordinal adaptive engine
 train.py      cleaning, item selection, model comparison, plots, export
 analysis.py   CV, random baseline, calibration, error analysis, subgroups, adaptive evaluation
-evaluate.py   ECR-S benchmark, IRT export, compatible independent ECR evaluation
-reliability.py    stability of the full-form style, effect of careless answers
+evaluate.py   ECR-S benchmark, quick vs precise goals, IRT export, compatible independent ECR evaluation
+reliability.py    stability of the full-form style, change rule, effect of careless answers
 validate_external.py  link to depression, loneliness and other outcomes in three public datasets
 evaluate_pitt.py  independent, cross-form Pittsburgh ECR-R evaluation
 study_fa.py   reliability, factor analysis, and cohort-based Persian calibration

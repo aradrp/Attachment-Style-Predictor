@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -118,6 +119,24 @@ def holdout(df, output):
                         "ecr_s_items": ECR_S, "fixed_items": items, "results": results})
 
 
+def _evaluate_goal(parameters, confidence, max_sd, raw, truth, scores):
+    return evaluate_adaptive(lambda: cat.AdaptiveTest(parameters, confidence, max_sd=max_sd), raw, truth, scores)
+
+
+def goals(df, output, max_sd=0.3):
+    """Quick goal (style only) against the precise goal (style and score ranges), Gaussian engine."""
+    keyed, anx, avo, truth, train, test, a, v = split(df)
+    scores = np.column_stack((anx, avo))[test]
+    parameters = cat.fit_params(keyed.iloc[train].to_numpy(), a, v)
+    limits = {"quick": None, "precise": max_sd}
+    with ProcessPoolExecutor(max_workers=3) as pool:
+        jobs = {(name, confidence): pool.submit(_evaluate_goal, parameters, confidence, limit,
+                                                df.iloc[test][ITEMS], truth[test], scores)
+                for name, limit in limits.items() for confidence in CONFIDENCES}
+        report = {name: {str(c): jobs[name, c].result() for c in CONFIDENCES} for name in limits}
+    write_json(output, {"n_test": len(test), "max_sd_for_precise": max_sd, "results": report})
+
+
 def external(df, path, source, categories, output):
     raw, excluded = read_responses(path, categories)
     if categories == 5:
@@ -151,6 +170,8 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     internal = commands.add_parser("holdout")
     internal.add_argument("--output", type=Path, default=Path("reports/short_forms.json"))
+    stopping = commands.add_parser("goals")
+    stopping.add_argument("--output", type=Path, default=Path("reports/stopping_goals.json"))
     export = commands.add_parser("export-irt")
     export.add_argument("--output", type=Path, default=IRT_PATH)
     independent = commands.add_parser("external")
@@ -162,6 +183,8 @@ def main():
     df = load()
     if args.command == "holdout":
         holdout(df, args.output)
+    elif args.command == "goals":
+        goals(df, args.output)
     elif args.command == "external":
         external(df, args.csv, args.source, args.categories, args.output)
     else:
