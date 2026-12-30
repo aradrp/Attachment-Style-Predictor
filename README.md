@@ -249,3 +249,13 @@ agreement requires an independent dataset with the same original 36 ECR items. E
 requires prospective adaptive administration. Persian validation requires independent translation
 review and item-level responses in Persian. The [validation guide](VALIDATION.md) has the data formats,
 commands, and interpretation for each study.
+
+## License
+The code and documentation are under the [MIT License](LICENSE). It does not cover third-party material in `data/`:
+
+- **Responses** (`ecr.csv`): published by [openpsychometrics.org](https://openpsychometrics.org/_rawdata/).
+- **Questionnaire items**, including the draft Persian translations: the ECR (Brennan, Clark & Shaver, 1998) and the
+  [ECR-RS](https://labs.psychology.illinois.edu/~rcfraley/measures/relstructures.htm) (Fraley et al., 2011) belong to
+  their authors.
+
+Check the original sources before reusing either.
